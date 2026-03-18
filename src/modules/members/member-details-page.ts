@@ -20,6 +20,7 @@
 import { Component } from "@angular/core"
 import { NavParams, ViewController } from "ionic-angular"
 import { Observable } from "rxjs/Observable"
+import { combineLatest } from "rxjs/observable/combineLatest"
 import {
   map,
   publishReplay,
@@ -58,6 +59,7 @@ export class MemberDetailsPage {
 
   member$: Observable<Member>
   contracts$: Observable<Contract[]>
+  canCreateContract$: Observable<boolean>
 
   editModeClicks$ = new Subject<void>()
   editMode$: Observable<boolean>
@@ -91,6 +93,14 @@ export class MemberDetailsPage {
     this.contracts$ = this.member$.pipe(
       switchMap(m => this.contracts.getContracts$(m)),
       map(cs => cs.sort((c1, c2) => -c1.season.localeCompare(c2.season))),
+      publishReplay(1),
+      refCount(),
+    )
+
+    this.canCreateContract$ = combineLatest(
+      this.seasons.seasons$,
+      this.contracts$,
+      (seasons, contracts) => seasons.some(s => !contracts.some(c => c.season === s.id))
     )
 
     this.subscription = this.authService.loggedInUser$.subscribe(user => this.user = user)
@@ -211,6 +221,10 @@ export class MemberDetailsPage {
         },
       ],
     }
+  }
+
+  isNotValidated(contract: Contract): boolean {
+    return !contract.validation || !contract.validation.validatedBy
   }
 
   editContract(contract: Contract, index: number) {

@@ -85,8 +85,7 @@
     <ion-list>
       <ion-list-header>
         Contracts
-        <!-- TODO Enable button only in case a new season exists and no contracts exist for it yet -->
-        <ion-buttons item-right *ngIf="editMode$ | async">
+        <ion-buttons item-right *ngIf="(editMode$ | async) && (canCreateContract$ | async)">
           <button ion-button small outline (click)="createContract()">
             <ion-icon name="add"></ion-icon>
           </button>
@@ -95,8 +94,7 @@
       <ion-item *ngFor="let contract of contracts$ | async; let index=index; let isFirst=first">
         <contracts-view [contract]="contract"></contracts-view>
 
-        <!-- TODO Enable buttons only in case the contract is not validated -->
-        <ion-buttons item-right *ngIf="isFirst && (editMode$ | async)">
+        <ion-buttons item-right *ngIf="isFirst && (editMode$ | async) && isNotValidated(contract)">
           <button ion-button small outline
                   (click)="editContract(contract, index)">
             <ion-icon name="create"></ion-icon>
