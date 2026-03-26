@@ -232,7 +232,7 @@ export class SearchbarExpanding extends BaseInput<string> implements OnInit, OnD
       // Create a dummy span to get the placeholder width
       var doc = this._plt.doc()
       var tempSpan = doc.createElement('span')
-      tempSpan.innerHTML = this.placeholder
+      tempSpan.textContent = this.placeholder
       doc.body.appendChild(tempSpan)
 
       // Get the width of the span then remove it
